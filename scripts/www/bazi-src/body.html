@@ -1,0 +1,184 @@
+<div class="top-nav-wrap">
+  <nav class="top-nav" id="topNav">
+    <button class="nav-btn active" type="button" data-page="paipan">八字排盘</button>
+    <button class="nav-btn" type="button" data-page="rules">系统规则</button>
+    <button class="nav-btn" type="button" data-page="cases">案例</button>
+  </nav>
+</div>
+
+<div class="wrap">
+  <header class="page-head">
+    <h1>八字能性动态平衡分析系统</h1>
+    <p>全息藏干量化 · 能性动态平衡</p>
+  </header>
+
+  <div class="storage-warn hidden" id="storageWarn">当前浏览器限制了本地存储，案例和规则只在本次会话内有效；刷新或关闭页面后可能丢失。可在「案例」和「系统规则」页用导出/导入备份。</div>
+
+  <!-- ================= 页面一：排盘 ================= -->
+  <div class="page" id="page-paipan">
+    <!-- 出生信息输入 -->
+    <section class="card form-card" id="baziForm">
+      <h2>凡心八字排盘</h2>
+      <div class="form-top">
+        <div class="form-top-fields">
+          <div class="field">
+            <label>性别</label>
+            <div class="seg">
+              <label><input type="radio" name="gender" value="0" checked>男</label>
+              <label><input type="radio" name="gender" value="1">女</label>
+            </div>
+          </div>
+          <div class="field">
+            <label>历法</label>
+            <div class="seg">
+              <label><input type="radio" name="calendar" value="solar" checked>阳历</label>
+              <label><input type="radio" name="calendar" value="lunar">农历</label>
+              <label class="leap-wrap" id="leapWrap"><input type="checkbox" id="isLeap">闰月</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-lineart">__LINEART__</div>
+      </div>
+      <div class="form-grid form-date-grid">
+        <div class="field wide">
+          <label>出生日期（<span id="calLabel">阳历</span>）</label>
+          <div class="date-grid">
+            <div class="u"><input id="by" type="number" min="1900" max="2100" value="2008" inputmode="numeric"><div class="unit">年</div></div>
+            <div class="u"><input id="bm" type="number" min="1" max="12" value="10" inputmode="numeric"><div class="unit">月</div></div>
+            <div class="u"><input id="bd" type="number" min="1" max="31" value="30" inputmode="numeric"><div class="unit">日</div></div>
+            <div class="u"><input id="bh" type="number" min="0" max="23" value="16" inputmode="numeric"><div class="unit">时</div></div>
+            <div class="u"><input id="bmin" type="number" min="0" max="59" value="23" inputmode="numeric"><div class="unit">分</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-lg" id="btnPaipan" type="button">开始排盘</button>
+        <span class="form-hint" id="paipanHint">填写完成后点击排盘</span>
+      </div>
+      <div class="err" id="errMsg"></div>
+    </section>
+
+    <div id="resultArea"></div>
+
+    <!-- AI 分析 -->
+    <section class="card ai-card hidden" id="aiCard">
+      <div class="ai-head">
+        <div class="ai-title">
+          <h2 style="margin:0">AI 智能分析</h2>
+          <span class="ai-badge">可选 · 需联网</span>
+        </div>
+        <button class="btn gray sm" id="btnAiSettings" type="button">API 设置</button>
+      </div>
+
+      <div class="ai-settings hidden" id="aiSettings">
+        <div class="form-grid">
+          <div class="field">
+            <label>服务商</label>
+            <select id="aiProvider">
+              <option value="deepseek">DeepSeek</option>
+              <option value="openai">OpenAI</option>
+              <option value="custom">自定义（OpenAI 兼容）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>模型</label>
+            <input id="aiModel" class="txt" type="text" placeholder="deepseek-chat" autocomplete="off">
+          </div>
+          <div class="field wide">
+            <label>Base URL</label>
+            <input id="aiBaseUrl" class="txt" type="text" placeholder="https://api.deepseek.com/v1" autocomplete="off">
+          </div>
+          <div class="field wide">
+            <label>API Key</label>
+            <input id="aiKey" class="txt" type="password" placeholder="sk-..." autocomplete="off">
+          </div>
+        </div>
+        <div class="ai-settings-actions">
+          <button class="btn green sm" id="btnAiSave" type="button">保存设置</button>
+          <span class="ai-hint" id="aiSaveTip">密钥只保存在本机浏览器</span>
+        </div>
+      </div>
+
+      <div class="ai-controls">
+        <select id="aiType" class="ai-select">
+          <option value="comprehensive">综合分析</option>
+          <option value="career">事业分析</option>
+          <option value="love">情感分析</option>
+          <option value="health">健康分析</option>
+          <option value="wealth">财运分析</option>
+        </select>
+        <button class="btn purple" id="btnAiRun" type="button">开始 AI 分析</button>
+        <button class="btn red hidden" id="btnAiStop" type="button">停止</button>
+        <span class="ai-hint" id="aiStatus"></span>
+        <span class="ai-hint" id="aiRulesInfo"></span>
+      </div>
+
+      <div class="ai-output" id="aiOutput"><div class="ai-loading">选择分析类型，点击“开始 AI 分析”。</div></div>
+    </section>
+
+    <div id="abilityArea"></div>
+
+    <!-- 保存当前案例（排盘后显示，放在排盘页最后） -->
+    <div class="save-case-bar hidden" id="saveCaseBar">
+      <div class="save-case-head"><b>保存当前案例</b><span>保存后可在「案例」页面查看并补充解释</span></div>
+      <div class="save-case-row">
+        <input id="caseNameInput" class="txt" type="text" placeholder="案例名称（留空自动生成）" autocomplete="off">
+        <button class="btn green" id="btnSaveCase" type="button">保存当前案例</button>
+        <span class="ai-hint" id="caseSaveTip"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 页面二：系统规则 ================= -->
+  <div class="page hidden" id="page-rules">
+    <section class="card rule-card" id="ruleCard">
+      <div class="ai-head">
+        <div class="ai-title">
+          <h2 style="margin:0">AI 规则提炼</h2>
+          <span class="ai-badge">自动学习 · 需联网</span>
+        </div>
+        <span class="ai-hint" id="ruleUsage">已启用 0 条规则</span>
+      </div>
+      <textarea id="ruleInput" class="rule-input" placeholder="把你对命理的理解、偏好，或老师/文本里的规则粘贴到这里，AI 会深度解析成可复用的规则条目。"></textarea>
+      <div class="rule-actions">
+        <button class="btn purple" id="btnExtractRules" type="button">AI 提炼规则</button>
+        <span class="ai-hint" id="ruleStatus"></span>
+      </div>
+      <div id="ruleExtractedWrap" class="hidden">
+        <div class="rule-label">提炼结果（每条一行，可修改后保存）</div>
+        <textarea id="ruleExtracted" class="rule-input rule-input-sm"></textarea>
+        <div class="rule-actions"><button class="btn green" id="btnSaveRules" type="button">保存到规则库</button></div>
+      </div>
+      <div class="rule-list-head">规则库 <span class="ai-hint">内置系统规则 + 你的规则都会自动加入后续 AI 命盘分析，也可直接修改</span>
+        <button class="btn gray sm" id="btnRestoreBuiltins" type="button">恢复内置规则</button>
+        <span class="io-actions">
+          <button class="btn gray sm" id="btnExportRules" type="button">导出</button>
+          <button class="btn gray sm" id="btnImportRules" type="button">导入</button>
+          <input type="file" id="ruleImportFile" accept=".json,application/json" class="hidden">
+        </span>
+      </div>
+      <div id="ruleList" class="rule-list"></div>
+    </section>
+  </div>
+
+  <!-- ================= 页面三：案例 ================= -->
+  <div class="page hidden" id="page-cases">
+    <section class="card cases-card">
+      <div class="ai-head">
+        <div class="ai-title">
+          <h2 style="margin:0">案例管理</h2>
+          <span class="ai-hint" id="casePageCount">0 个案例</span>
+          <span class="ai-hint" id="casePageTip"></span>
+        </div>
+        <span class="io-actions">
+          <button class="btn gray sm" id="btnExportCases" type="button">导出</button>
+          <button class="btn gray sm" id="btnImportCases" type="button">导入</button>
+          <input type="file" id="caseImportFile" accept=".json,application/json" class="hidden">
+        </span>
+      </div>
+      <div id="caseList"></div>
+    </section>
+  </div>
+
+  <p class="disclaimer">本工具基于传统八字与全息藏干量化体系，仅供传统文化研究与自我认知参考，不构成医疗、投资或人生决策建议。</p>
+</div>
